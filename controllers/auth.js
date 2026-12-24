@@ -57,3 +57,54 @@ export async function signup(req,res) {
                                                                     // 3. Request A finishes hashing and saves "alex" to MongoDB.
                                                                     //4. Request B finishes hashing and tries to save "alex". Because your schema has unique: true, MongoDB rejects the insert and throws error code 11000 (Duplicate Key Error).
 }
+
+
+// POST auth.login
+
+export async function login(req,res){
+    try{
+        const username = req.body?.username;
+        const password = req.body?.password;
+
+        if(typeof req.body.username !== "string" || typeof req.body.password !== "string"){
+            return res.status(409).json({
+                status: "error",
+                message: "username and password required"
+            })
+        }
+        //const username = rawUsername.trim().toLowerCase();
+
+        const user = await User.findOne({username}).select("+passwordHash")
+        if(!user){
+            return res.status(401).json({
+                status: "error",
+                message: "invalid credentials"
+            })
+        }
+
+        const isMatch = await bcrypt.compare(password, user.passwordHash);
+        if(!isMatch){
+            return res.status(401).json({
+                status: "error",
+                message: "invalid credentials"
+            })
+        }
+
+        return res.status(200).json({
+            status: "success",
+            data: {
+                id: user._id,
+                user: user.username,
+                role: user.role,
+            }
+        })
+
+    } catch(err){
+        console.log("login error:",err)
+        return res.status(500).json({
+            status: "error",
+            message: "internal server error",
+        })
+    }
+}
+
