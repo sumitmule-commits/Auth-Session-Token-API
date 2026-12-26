@@ -1,9 +1,9 @@
 import jwt from "jsonwebtoken";
 
-export function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization || "";
-  const [scheme, token] = authHeader.split(" ");
-
+export function requireAuth(req, res, next) {    //authHeader: Reads the Authorization label from the request header, which carries both the login method and the token together as one string: "Bearer eyJhbGci..."
+  const authHeader = req.headers.authorization || "";  
+  const [scheme, token] = authHeader.split(" ");   //auth header have authentication details in header like bearer jwt standard method to login and with that also have token
+        
   if (scheme !== "Bearer" || !token) {
     return res.status(401).json({ error: "missing or invalid authorization header" });
   }

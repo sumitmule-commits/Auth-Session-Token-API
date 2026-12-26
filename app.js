@@ -1,12 +1,15 @@
 import express from 'express'
 const app = express();
 import dotenv from 'dotenv';
+import cookieParser from 'cookie-parser';
 import cors from 'cors'
 import mongoose from 'mongoose';
 import authRoutes from "./routes/auth.routes.js";
 import User from './models/users.js';
 
+
 dotenv.config()
+
 
 
 main().catch(err => console.log(err));
@@ -21,6 +24,7 @@ async function main() {
 const port  = 8080;
 app.use(cors()); // Allows your HTML frontend to talk to this server
 app.use(express.json()); // Needed later to read JSON sent from your forms
+app.use(cookieParser());
 
 app.get('/',(req,res) => {
     res.json({
